@@ -35,22 +35,13 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _init() async {
     await Future.delayed(const Duration(milliseconds: 400));
-    // ignore: use_build_context_synchronously
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    Log.d('SPLASH', 'Iniciando auto-login');
-    await auth.tryAutoLogin();
-    Log.d('SPLASH', 'Auth status: ${auth.status}');
-    if (auth.status == AuthStatus.authenticated) {
-      if (!mounted) return;
-      Log.d('SPLASH', 'Navegando a Main');
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(Routes.main, (route) => false);
-    } else {
-      if (!mounted) return;
-      Log.d('SPLASH', 'Navegando a Login');
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(Routes.login, (route) => false);
-    }
+    // Always require explicit login on cold start. Do NOT auto-login from
+    // persisted token. This ensures the app asks for credentials every time
+    // it is started fresh (killed by the OS).
+    if (!mounted) return;
+    Log.d('SPLASH', 'Cold start - forcing navigation to Login');
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(Routes.login, (route) => false);
   }
 
   @override

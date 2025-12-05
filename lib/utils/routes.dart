@@ -7,7 +7,6 @@ import 'package:nubliink/views/history/history_screen.dart';
 import 'package:nubliink/views/history/order_detail_screen.dart';
 
 import 'package:nubliink/views/main/main_screen.dart';
-import 'package:nubliink/views/main/guest_main_screen.dart';
 
 import 'package:nubliink/views/payment/confirmation_screen.dart';
 import 'package:nubliink/views/payment/payment_screen.dart';
@@ -23,7 +22,7 @@ class Routes {
   static const login = '/login';
   static const register = '/register';
   static const main = '/main';
-  static const mainGuest = '/main_guest';
+  // guest mode removed
   static const scan = '/scan';
   static const history = '/history';
   static const store = '/store';
@@ -49,8 +48,7 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
       return MaterialPageRoute(builder: (_) => const RegisterScreen());
     case Routes.main:
       return MaterialPageRoute(builder: (_) => const MainScreen());
-    case Routes.mainGuest:
-      return MaterialPageRoute(builder: (_) => const GuestMainScreen());
+    // guest route removed
     case Routes.scan:
       return MaterialPageRoute(builder: (_) => const MainScanScreen());
     case Routes.history:

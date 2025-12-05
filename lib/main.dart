@@ -10,6 +10,7 @@ import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/history_provider.dart';
 import 'services/session_manager.dart';
+import 'services/socket_service.dart';
 import 'services/network_service.dart';
 
 /// Widget that displays the child app and shows a full-screen offline
@@ -152,21 +153,61 @@ class LifecycleWatcher extends StatefulWidget {
 
 class _LifecycleWatcherState extends State<LifecycleWatcher>
     with WidgetsBindingObserver {
+  // Keep a reference to AuthProvider to listen for status changes
+  AuthProvider? _authProvider;
+  VoidCallback? _authListener;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // After first frame, check if auth is already recovered and connect socket.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        _authProvider = Provider.of<AuthProvider>(context, listen: false);
+        if (_authProvider != null) {
+          if (_authProvider!.status == AuthStatus.authenticated) {
+            SocketService().connect();
+          }
+          // Listen for future auth changes (e.g., auto-login completes)
+          _authListener = () {
+            try {
+              if (_authProvider!.status == AuthStatus.authenticated) {
+                SocketService().connect();
+              }
+            } catch (_) {}
+          };
+          _authProvider!.addListener(_authListener!);
+        }
+      } catch (_) {}
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    try {
+      if (_authProvider != null && _authListener != null) {
+        _authProvider!.removeListener(_authListener!);
+      }
+    } catch (_) {}
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     super.didChangeAppLifecycleState(state);
+    // When the app resumes from background, try to revive socket connection
+    // and refresh any stale socket state. Do not force a sign-out here to
+    // improve resilience; the UI/auth flow can still handle auth errors.
+    if (state == AppLifecycleState.resumed) {
+      try {
+        // Try to reconnect with the (possibly refreshed) token.
+        SocketService().refreshTokenAndReconnect();
+      } catch (e) {
+        // ignore errors
+      }
+    }
+
     // Only sign out when the app is detached (likely removed from recent apps)
     if (state == AppLifecycleState.detached) {
       try {

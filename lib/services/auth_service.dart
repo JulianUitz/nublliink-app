@@ -69,13 +69,8 @@ class AuthService {
   }
 
   Future<UserModel> signInGuest() async {
-    final user = UserModel(
-        id: 'guest_${DateTime.now().millisecondsSinceEpoch}',
-        name: 'Invitado',
-        isGuest: true,
-        email: '');
-    await persistUser(user);
-    return user;
+    // Guest signin removed: the app requires authenticated users.
+    throw Exception('Guest sign-in is disabled. Please register or login.');
   }
 
   /// Ejemplo de login contra API. Ajusta la ruta/forma de respuesta.

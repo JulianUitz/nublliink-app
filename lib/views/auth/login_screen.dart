@@ -252,21 +252,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
 
-              TextButton(
-                onPressed: () async {
-                  if (!mounted) return;
-                  await auth.signInGuest();
-                  if (!mounted) return;
-                  Navigator.of(context).pushReplacementNamed(Routes.mainGuest);
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: textMuted,
-                ),
-                child: const Text(
-                  'Continuar como invitado',
-                  style: TextStyle(fontSize: 14),
-                ),
-              ),
+              // Guest mode removed: users must register or login.
               const SizedBox(height: 16),
             ],
           ),

@@ -3,7 +3,6 @@ import 'package:nubliink/utils/routes.dart';
 import 'package:nubliink/views/auth/login_screen.dart';
 import 'package:nubliink/views/auth/register_screen.dart';
 import 'package:nubliink/views/history/history_screen.dart';
-import 'package:nubliink/views/main/guest_main_screen.dart';
 import 'package:nubliink/views/main/main_screen.dart';
 import 'package:nubliink/views/payment/confirmation_screen.dart';
 import 'package:nubliink/views/payment/payment_screen.dart';
@@ -79,11 +78,7 @@ class AllScreensHub extends StatelessWidget {
               () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const MainScreen())),
               icon: Icons.home_outlined),
-          tile(
-              'Main Invitado',
-              () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const GuestMainScreen())),
-              icon: Icons.person_outline),
+          // Guest flow removed
           const SizedBox(height: 16),
           const Text('Secciones y detalle',
               style: TextStyle(

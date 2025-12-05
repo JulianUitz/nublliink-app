@@ -40,6 +40,12 @@ class AuthProvider extends ChangeNotifier {
 
       status =
           user == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+      // If we recovered a valid user/token on startup, ensure socket connects
+      if (status == AuthStatus.authenticated) {
+        try {
+          SocketService().connect();
+        } catch (_) {}
+      }
     } catch (e) {
       status = AuthStatus.unauthenticated;
     }
@@ -53,7 +59,7 @@ class AuthProvider extends ChangeNotifier {
       user = await _service.login(email: email, password: password);
       // Ensure realtime socket connection is (re)established after login
       try {
-        SocketService().connect();
+        await SocketService().refreshTokenAndReconnect();
       } catch (_) {}
       status = AuthStatus.authenticated;
       lastError = null;
@@ -83,6 +89,10 @@ class AuthProvider extends ChangeNotifier {
         role: 'client',
       );
       status = AuthStatus.authenticated;
+      // Ensure realtime socket connection is established after registration
+      try {
+        await SocketService().refreshTokenAndReconnect();
+      } catch (_) {}
       lastError = null;
       notifyListeners();
       return true;
@@ -114,6 +124,10 @@ class AuthProvider extends ChangeNotifier {
         role: role,
       );
       status = AuthStatus.authenticated;
+      // Ensure realtime socket connection is established after registration
+      try {
+        await SocketService().refreshTokenAndReconnect();
+      } catch (_) {}
       lastError = null;
       notifyListeners();
       return true;
@@ -125,17 +139,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signInGuest() async {
-    status = AuthStatus.loading;
-    notifyListeners();
-    user = await _service.signInGuest();
-    // Connect socket for guest sessions as well
-    try {
-      SocketService().connect();
-    } catch (_) {}
-    status = AuthStatus.authenticated;
-    notifyListeners();
-  }
+  // Guest sign-in removed: the app requires authenticated users.
 
   Future<void> signOut() async {
     status = AuthStatus.loading;
@@ -165,6 +169,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  bool get isLoggedIn => user != null && !user!.isGuest;
-  bool get isGuest => user != null && user!.isGuest;
+  bool get isLoggedIn => user != null;
+  bool get isGuest => false;
 }
